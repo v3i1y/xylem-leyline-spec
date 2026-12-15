@@ -40,7 +40,7 @@ flowchart LR
 
 - Xylem stores the vault and serves it over MCP. It knows nothing about Leyline.
 - Leyline runs the agents. It discovers a Xylem MCP server registered in each harness's config, fetches the vault README from it and injects it as standing context into each session. Its scheduled tasks and workflows run the vault's weekly maintenance passes.
-- Irminsul is the agreement between the two: directory layout, metadata keys, document templates and the query/learn/maintain procedures the agents follow.
+- Irminsul is the agreement between the two: directory layout, metadata keys, document templates and the query/learn/maintain procedures the agents follow, shipped here as ready-to-copy seed documents.
 
 ## Repository layout
 
@@ -64,11 +64,19 @@ leyline/
     03-cluster-and-operations.md
     04-apps-and-ui.md
 irminsul/
-  README.md
+  README.md                overview, seed documents table, how to seed a vault, build order
   FEATURES.md
   spec/
     memory-conventions.md
+    scheduled-passes.md    the weekly retrospective + upkeep curator agent, deep-research route
+  skills/                  seed documents: the full vault skills (query, learn, skill-edit,
+                           topic-research, retrospective, upkeep, maintain, research-in-depth
+                           and its workflow script), ready to copy into a new vault
+  topics/                  seed documents: the convention topics (irminsul, irminsul-memory,
+                           irminsul-evidence, irminsul-research, irminsul-skill-learning)
 ```
+
+`irminsul/skills/` and `irminsul/topics/` are not specs but the actual Irminsul documents agents follow, ported from the original vault with personal details replaced by placeholders. Copy them into your own vault to start ([how](irminsul/README.md#seed-documents)).
 
 Each `FEATURES.md` is a GitHub task list. Every item is one testable behavior with a priority and a link to the spec section that defines it:
 
@@ -82,7 +90,7 @@ Work in this order. Each part's README has a "Minimal viable replica" section wi
 
 1. **Xylem P0** ([README](xylem/README.md#minimal-viable-replica), [checklist](xylem/FEATURES.md)). Storage, versioned document tools over MCP, links and hybrid search. You can point any MCP-capable agent at it once this works.
 2. **Leyline P0** ([README](leyline/README.md#minimal-viable-replica), [checklist](leyline/FEATURES.md)). A single hub driving your harnesses, the per-session Leyline MCP tools and one client. Cluster items are P0 only if you want several machines; a single-host replica can skip them.
-3. **Irminsul conventions** ([README](irminsul/README.md#minimal-viable-replica), [checklist](irminsul/FEATURES.md)). Create the vault layout and README in Xylem, register the server so Leyline discovers it, and seed the core skills (query, learn, skill-edit, topic-research, retrospective, upkeep, maintain).
+3. **Irminsul conventions** ([README](irminsul/README.md#minimal-viable-replica), [checklist](irminsul/FEATURES.md)). Create the vault layout and README in Xylem, register the server so Leyline discovers it, and copy in the [seed documents](irminsul/README.md#seed-documents) (the core skills and convention topics). Then schedule the weekly passes ([irminsul/spec/scheduled-passes.md](irminsul/spec/scheduled-passes.md)).
 4. **P1 items**, then P2, area by area: finish an area's P0 items before starting another area's P1s.
 
 Tick a checklist item only when a test shows the behavior. When a one-line checklist summary and the spec disagree, the spec wins.

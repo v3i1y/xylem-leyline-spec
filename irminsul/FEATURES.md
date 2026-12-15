@@ -60,12 +60,43 @@ Spec: [spec/memory-conventions.md](spec/memory-conventions.md). Overview and bui
 
 ## Learning workflows (vault skills)
 
-- [ ] **Core vault skills written** (P0, convention): query, learn, skill-edit, topic-research, retrospective, upkeep and maintain procedures exist under `skills/` in the standard skill shape.
+- [ ] **Core vault skills written** (P0, convention): query, learn, skill-edit, topic-research, retrospective, upkeep and maintain procedures exist under `skills/` in the standard skill shape. Backed by the seed documents: satisfied by the "Seed documents" items below ([README](README.md#seed-documents)).
 - [ ] **Online learning by subagent** (P0, convention): a learning trigger appends a `## HH:MM — <episode>` section to the session's day journal (one per session per local day, found by `metadata.session`) and makes depth-0 topic edits or skill feedback.
 - [ ] **Skill feedback triage** (P1, convention): the cause is classified (wrong step, not discovered, not followed, external), and only the first two change the skill. Uncertain changes become labeled proposal blocks.
 - [ ] **Weekly retrospective** (P1, convention): a scheduled pass writes a `retrospective` period journal with `coverage_start`/`coverage_end` and Coverage, Events, Interpretation (including Tool failures) and Follow-ups sections, then updates topics, skills and the README.
 - [ ] **Weekly upkeep** (P1, convention): runs after the retrospective within a budget (default 6 changes, 2 merges). It compacts, merges, deepens, trims or demotes, and writes an `upkeep` journal.
 - [ ] **Topic research with bounded frontier** (P2, convention): research runs to a stated depth and page budget, and only concrete unresolved checks become jobs.
+
+## Seed documents
+
+Each item is satisfied by copying the file into the vault at the same path with `document.write` (abstract and metadata from its YAML block, body without it) and reading it back with `view: "links"`. Steps: [README, Seed documents](README.md#seed-documents).
+
+- [ ] **Seed `skills/irminsul-query.md`** (P0, convention): [file](skills/irminsul-query.md) is in the vault, and the README's Curated Skills list links it.
+- [ ] **Seed `skills/irminsul-learn.md`** (P0, convention): [file](skills/irminsul-learn.md) is in the vault, and an online-learning subagent following it creates the day journal with `document.write`, not append.
+- [ ] **Seed `skills/irminsul-skill-edit.md`** (P0, convention): [file](skills/irminsul-skill-edit.md) is in the vault.
+- [ ] **Seed `skills/irminsul-maintain.md`** (P0, convention): [file](skills/irminsul-maintain.md) is in the vault, and a curation run leaves every byte outside the README's agent region unchanged.
+- [ ] **Seed `skills/irminsul-topic-research.md`** (P1, convention): [file](skills/irminsul-topic-research.md) is in the vault.
+- [ ] **Seed `skills/irminsul-retrospective.md`** (P1, convention): [file](skills/irminsul-retrospective.md) is in the vault, with its `<host-…>` placeholders replaced by your hub hosts.
+- [ ] **Seed `skills/irminsul-upkeep.md`** (P1, convention): [file](skills/irminsul-upkeep.md) is in the vault.
+- [ ] **Seed `skills/research-in-depth.md`** (P2, convention): [file](skills/research-in-depth.md) is in the vault.
+- [ ] **Seed `skills/research-in-depth-workflow.md`** (P2, convention): [file](skills/research-in-depth-workflow.md) is in the vault, and the script is saved as `<leyline home>/workflow-scripts/irminsul-deep-research.js` on each hub that should offer it, with the SHA-256 the page states, so `list_workflows` shows it.
+- [ ] **Seed `topics/irminsul-memory.md`** (P0, convention): [file](topics/irminsul-memory.md), the conventions topic, is in the vault and the seed skills' `[[irminsul-memory]]` links resolve.
+- [ ] **Seed `topics/irminsul.md`** (P1, convention): [file](topics/irminsul.md) is in the vault, with the example URLs replaced by your own vault host.
+- [ ] **Seed `topics/irminsul-evidence.md`** (P1, convention): [file](topics/irminsul-evidence.md) is in the vault.
+- [ ] **Seed `topics/irminsul-research.md`** (P2, convention): [file](topics/irminsul-research.md) is in the vault.
+- [ ] **Seed `topics/irminsul-skill-learning.md`** (P2, convention): [file](topics/irminsul-skill-learning.md) is in the vault.
+- [ ] **Seed links resolve** (P0): after all seed documents are written, `document.read` with `view: "links"` on each shows no unresolved `[[slug]]` other than the optional deployment-specific pages the skills mark "if the vault has one".
+
+## Scheduled passes
+
+Spec: [spec/scheduled-passes.md](spec/scheduled-passes.md).
+
+- [ ] **Curator persistent agent** (P1): a Leyline persistent agent (for example `@irminsul-curator`) exists with a charter scoped to the weekly passes, and its harness has the vault registered as `irminsul`, so its sessions are primed with the README.
+- [ ] **Weekly schedule without an end date** (P1): the curator owns one `scheduled_task_create` task with a weekly `cron` in the user's IANA timezone and no `ends_at`, and its firing arrives as a `schedule.fired` inbox entry.
+- [ ] **Retrospective before upkeep** (P1): one firing runs the retrospective skill, then the upkeep skill; the upkeep pass starts only after the `retrospective` journal for the same week is saved.
+- [ ] **Missed week recovered** (P2): after the hub was down over a scheduled time, the coalesced `missed` run's retrospective adds the uncovered week as its one catch-up interval.
+- [ ] **Health gate** (P2): an optional gate `script` that cannot reach the vault skips the run, and the skip is recorded with its exit code.
+- [ ] **Deep-research route available** (P2): the curator (not a workflow worker) can start `run_workflow` with the `irminsul-deep-research` script, and the result arrives as a new message.
 
 ## End-to-end check
 

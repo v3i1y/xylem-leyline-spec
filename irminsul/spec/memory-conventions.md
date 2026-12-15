@@ -2,9 +2,9 @@
 
 Irminsul is a set of content conventions for a shared Markdown vault served by Xylem. Coding agents use it as long-term memory. Leyline feeds the vault's README to every agent session. Xylem stores every document the same way and gives custom metadata no meaning. The three memory kinds (journals, topics, skills), the README layout and the learning workflows all live in the vault's own documents and in agent behavior, not in server code. This file says what you must build, what is pure convention, and which parts Xylem and Leyline enforce in code.
 
-Grounding: Xylem at commit `7581754` (v0.3.8) and Leyline at commit `e6c1d8e`. In Xylem, see `reserved.py`, `system.py`, `app.py`, `docs/spec/system-api.md`, `docs/spec/query-api.md` and `docs/links.md`. In Leyline, see `packages/hub/src/irminsul.ts`, `packages/hub/src/context-priming.ts`, the Irminsul section of `packages/hub/src/hub.ts`, and `packages/ui/src/components/composer/*`. Statements about workflows describe the procedure documents the original vault keeps under `skills/`. You have to write those documents yourself in a new vault (templates below).
+Grounding: Xylem at commit `7581754` (v0.3.8) and Leyline at commit `e6c1d8e`. In Xylem, see `reserved.py`, `system.py`, `app.py`, `docs/spec/system-api.md`, `docs/spec/query-api.md` and `docs/links.md`. In Leyline, see `packages/hub/src/irminsul.ts`, `packages/hub/src/context-priming.ts`, the Irminsul section of `packages/hub/src/hub.ts`, and `packages/ui/src/components/composer/*`. Statements about workflows describe the procedure documents the original vault keeps under `skills/`. Those documents, and the convention topics, are ported in full in [../skills/](../skills/) and [../topics/](../topics/); seed a new vault from them ([README, Seed documents](../README.md#seed-documents)). This file summarizes them; where a summary here and a seed document differ, the seed document wins.
 
-Related: [Irminsul overview](../README.md), [feature checklist](../FEATURES.md). Xylem specs: [data model and storage](../../xylem/spec/01-data-model-and-storage.md), [search and retrieval](../../xylem/spec/02-search-and-retrieval.md), [service, MCP and operations](../../xylem/spec/03-service-mcp-and-operations.md). Leyline specs: [architecture and sessions](../../leyline/spec/01-architecture-and-sessions.md) (priming, incognito), [agent tools and orchestration](../../leyline/spec/02-agent-tools-and-orchestration.md) (scheduled tasks, workflows), [apps and UI](../../leyline/spec/04-apps-and-ui.md) (composer, incognito editor). Where this file and a Xylem or Leyline spec describe the same mechanism, the Xylem or Leyline spec is the detailed reference; this file only states what the memory convention relies on.
+Related: [Irminsul overview](../README.md), [feature checklist](../FEATURES.md), [scheduled passes](scheduled-passes.md). Xylem specs: [data model and storage](../../xylem/spec/01-data-model-and-storage.md), [search and retrieval](../../xylem/spec/02-search-and-retrieval.md), [service, MCP and operations](../../xylem/spec/03-service-mcp-and-operations.md). Leyline specs: [architecture and sessions](../../leyline/spec/01-architecture-and-sessions.md) (priming, incognito), [agent tools and orchestration](../../leyline/spec/02-agent-tools-and-orchestration.md) (scheduled tasks, workflows), [apps and UI](../../leyline/spec/04-apps-and-ui.md) (composer, incognito editor). Where this file and a Xylem or Leyline spec describe the same mechanism, the Xylem or Leyline spec is the detailed reference; this file only states what the memory convention relies on.
 
 ## 1. Division of responsibility
 
@@ -30,7 +30,7 @@ Why this split: the server stays a generic Markdown store, so the memory model c
 Rules:
 - Slugs are unique across the whole vault, not just within a directory. Xylem's `documents.slug` is the primary key. That lets a bare `[[slug]]` resolve without a path. Xylem accepts a single path component of lowercase letters, digits, dots, underscores and hyphens, starting with a letter or digit. By convention use hyphenated slugs named after the subject (`postgres-backups`), never after the source that first described it.
 - The date folder is the day the episode started in the owner's timezone, not the day it was written or imported.
-- A journal's slug carries its date and an identity so it stays unique, for example `journal-YYYY-MM-DD-<harness>-<session-id-prefix>` for a session journal, or `journal-YYYY-MM-DD-weekly-retrospective` for a period journal.
+- A journal's slug carries its date and an identity so it stays unique, for example `journal-YYYY-MM-DD-<session-slug>` for a session journal (harness plus session id; a Codex id needs at least its first 13 characters, because UUIDv7 ids share 8-character prefixes; see [topics/irminsul-memory.md](../topics/irminsul-memory.md)), or `journal-YYYY-MM-DD-weekly-retrospective` for a period journal.
 - Navigation pages (a project index, a knowledge map) may live in `topics/`, but they are plainly indexes and are kept apart from subject articles.
 
 ## 3. Document model and metadata conventions
@@ -135,9 +135,9 @@ Neither Xylem nor Leyline enforces these markers; a grep of both repos finds no 
 6. A rule that "create a skill" means a vault skill, not a harness's built-in skill format.
 7. Behavior and writing-style preferences.
 
-**Agent-managed region**, maintained by the curation step of the maintenance skill:
+**Agent-managed region**, maintained by the "Curate README" section of the maintenance skill ([skills/irminsul-maintain.md](../skills/irminsul-maintain.md)):
 - **Curated Skills**: short groups (for example "Software and interfaces", "Infrastructure operations", "Sources and personal workflow", "Vault learning and upkeep"). Each entry is one line: `[[skill-slug|Short label]] — when to open it and the key rule`. Agents open a listed skill directly, with no search. This is why a new skill is not added automatically: curation chooses entries by usage.
-- **Memory Summary**: compact derived recall. Working context (machines, where repositories live, as placeholders in a new setup), durable operating rules with links to their topics, a "recent focus" digest per retrospective week, and a "where deeper knowledge lives" routing list of topic links. It routes into the vault and is never the only home of a fact.
+- **Memory Summary**: compact derived recall, roughly 500 to 900 words. Working context (machines, where repositories live, as placeholders in a new setup), durable operating rules with links to their topics, a "recent focus" digest per retrospective week, and a "where deeper knowledge lives" routing list of topic links. It routes into the vault and is never the only home of a fact.
 
 Keep the README short and link to detail. Leyline puts the full body in front of every session, so its size is paid on every session start and after every compaction.
 
@@ -206,7 +206,7 @@ Xylem marks the MCP tools `query_search` and `document_read` with `_meta: {"anth
 
 ## 7. Querying convention
 
-Agents search with grouped `query.search` calls (parameters and group semantics: [xylem/spec/02 §6-7](../../xylem/spec/02-search-and-retrieval.md)), so topics and skills are ranked independently and journals don't crowd them out:
+Full procedure: [skills/irminsul-query.md](../skills/irminsul-query.md), including a list of the tool-argument mistakes agents repeat. Agents search with grouped `query.search` calls (parameters and group semantics: [xylem/spec/02 §6-7](../../xylem/spec/02-search-and-retrieval.md)), so topics and skills are ranked independently and journals don't crowd them out:
 
 ```json
 {"query": "...", "mode": "hybrid", "intent": "what the task needs and whether current or historical matters",
@@ -224,54 +224,77 @@ Agents search with grouped `query.search` calls (parameters and group semantics:
 
 ## 8. Learning workflows (vault procedures)
 
-All of these are skills in the vault, run by agents. None is server code. Leyline workflows or scheduled tasks can trigger the periodic ones (see [leyline/spec/02](../../leyline/spec/02-agent-tools-and-orchestration.md)). The original deployment schedules a weekly retrospective followed by a weekly upkeep pass.
+All of these are skills in the vault, run by agents. None is server code. The subsections below summarize them; the full skills are linked at the start of each and win where they differ. Leyline workflows or scheduled tasks can trigger the periodic ones (see [leyline/spec/02](../../leyline/spec/02-agent-tools-and-orchestration.md)). The original deployment runs a persistent Leyline curator agent with one weekly scheduled task: the retrospective, then the upkeep pass ([scheduled-passes.md](scheduled-passes.md)).
 
 ### 8.1 Online learning (during normal work)
 
 Triggers (from the README): a new or surprising fact, a vault record that disagrees with reality, or an explicit "remember X" count as **topic** triggers. A skill failing repeatedly, a skill missing a case, user frustration, or "next time do Y" count as **skill** triggers.
 
-Procedure ("learn during a task"):
+Procedure ("learn during a task", full skill: [skills/irminsul-learn.md](../skills/irminsul-learn.md)):
 1. Run it in a subagent when the harness has one, silently (don't tell the user). Pass the caller's `<harness>:<session-id>`, the episode, source pointers and the affected topic or skill. The learning agent searches the vault for relevant skills first.
-2. **Journal**: one journal per session per local day. Find it with `query.sql` (`directory = 'journals/<date>' AND metadata->>'session' = <id>`). If it exists, `document.append` a section `## HH:MM — <episode>` with the observed version. If not, create it with `document.write` at `journals/<date>/journal-<date>-<session-slug>.md` with abstract and metadata. After local midnight, start a new day's journal and link the previous one.
+2. **Journal**: one journal per session per local day (one per work package per day when a subagent sets `work_package`). Find it with `query.sql` (`directory = 'journals/<date>' AND metadata->>'session' = <id>`). If it exists, `document.append` a section `## HH:MM — <episode>` with the observed version. If not, create it with `document.write` at `journals/<date>/journal-<date>-<session-slug>.md` with abstract and metadata. After local midnight, start a new day's journal and link the previous one.
 3. **Topic correction (depth 0)**: for each topic the new facts touch, edit the affected claim in place, with a date or condition and a source pointer. Create a short new topic only for a durable fact with no home. Queue unreadable sources as `jobs/research` items. Never put "needs checking" flags on topics.
-4. **Skill feedback**: name the cause: wrong or missing step, skill not discovered, skill not followed, or external failure. Only the first two change the skill. Apply a clear user correction now. Leave an uncertain diagnosis in the journal for the retrospective.
+4. **Skill feedback**: name the cause: wrong or missing step, skill not discovered, skill not followed, or external failure. Only the first two change the skill: a wrong step changes its text, a discovery failure changes its abstract or README entry, and an ignored instruction gets no extra text. Apply a clear user correction now. Leave an uncertain diagnosis in the journal for the retrospective.
 5. Done when the journal section is saved (path and version returned) and any topic or skill edit has been read back.
 
 Journal section content: what was asked, what the agent did, what was observed, what the user corrected, each attributed. Summarize outcomes and decisions, not every command. A user rule keeps its scope and the user's own words. Add a closing section after a merge or deploy, or at the end of a long session, so late work is not lost. Tag `feedback` and link the skill when a skill failed.
 
 ### 8.2 Skill creation and revision
 
+Full skill: [skills/irminsul-skill-edit.md](../skills/irminsul-skill-edit.md). Rationale: [topics/irminsul-skill-learning.md](../topics/irminsul-skill-learning.md).
+
 - A skill is plain Markdown under `skills/` (no package format, no `SKILL.md`). Revise or compose an existing skill before creating a new one. One capability per skill.
 - Size targets: under about 3 KB for task skills, under about 5 KB for maintenance skills.
-- Persist new skills with `document.write` (`if_version: null`) and revisions with `edit` / `multi_edit` against the observed version. Read back with `view: "links"` to check that links resolve.
+- Shape: title and first lines (when to use, when not to), inputs, numbered imperative steps each with a visible result, "Done when", and links to rationale topics, evidence journals and subskills. Say which branches were observed to work and which are untested.
+- Persist new skills with `document.write` (`if_version: null`) and revisions with `edit` / `multi_edit` against the observed version. Read back with `view: "links"` to check that links resolve. A new skill is not added to the README automatically; curation picks entries.
 - Uncertain changes go in a labeled proposal block quoted next to the instruction they would change (`> **Proposal <label> — pending** / Change / Preserve / Evidence / Check`). Later agents note in their journals whether they used it. Accept it by folding it in, or reject it by removing it.
 
 ### 8.3 Weekly retrospective (period review)
 
-1. **Window**: by default the previous local week, Monday 00:00 to Monday 00:00. Add at most one older uncovered interval, found from earlier retrospective journals' coverage.
-2. **Coverage**: read existing journals for the window, then original activity sources (agent transcripts, harness memory files, and other sources the deployment lists). Deduplicate. Record every source that could not be read as a gap. A missing source is never evidence of inactivity.
-3. **Period journal**: at the coverage start date, tagged `retrospective`, with `coverage_start` / `coverage_end`. It has four parts: Coverage, Events (chronological, attributed, linking session journals), Interpretation (separate from events, including user friction and a **Tool failures** table), and Follow-ups. A quiet week still gets a coverage-only entry.
-4. **Topics**: run topic research from the affected subjects (default depth 1, about an 8-page budget).
-5. **Skills**: create or revise skills from recurring patterns and corrections. Review pending proposals.
-6. **README**: run the curation step (5.2). "No change" is a valid result.
+Full skill: [skills/irminsul-retrospective.md](../skills/irminsul-retrospective.md).
+
+1. **Window**: the caller's dates if given; otherwise the previous local week, Monday 00:00 to Monday 00:00 in the user's timezone. Add at most one older uncovered week or interval, judged from the bodies of earlier retrospective journals and coverage-recovery jobs, not from edit timestamps. State the window, sources and known gaps before reading.
+2. **Coverage**: read existing journals for the window, then original activity sources (agent transcripts and other sources the deployment lists). Deduplicate. Record every source that could not be read as a gap, and save one `jobs/research` recovery item per required source gap. A missing source is never evidence of inactivity.
+3. **Agent memory sweep**: on every host that runs a hub, list harness auto-memory files changed since the last `coverage_end` (for Claude Code, `~/.claude/projects/*/memory/*.md`). Treat each as a derived claim to check, fold new facts in like other evidence, list dispositions in the period journal, and never edit or delete the memory files.
+4. **Period journal**: at the coverage start date, tagged `retrospective`, with `coverage_start` / `coverage_end`. It has four parts: Coverage, Events (chronological, attributed, linking session journals), Interpretation (separate from events, including user friction and a **Tool failures** list), and Follow-ups. A quiet week still gets a coverage-only entry.
+5. **Topics**: run topic research from the affected subjects (default depth 1, eight-page budget).
+6. **Skills**: create or revise skills from recurring patterns and corrections; retrospective evidence can create a skill without a user request. Review pending proposals.
+7. **Repeated tool failures**: count failed tool calls by tool and error kind across sessions and earlier retrospectives. A failure in two or more sessions or weeks is a pattern: fix a misleading instruction through skill-edit, add a one-line note to the calling skill, or report a confusing tool or server bug. Tag the journal `tool-failures` when a pattern exists.
+8. **README**: run the "Curate README" section of the maintain skill (5.2). "No change" is a valid result.
+
+The retrospective is not complete while a required source is unread.
 
 ### 8.4 Weekly upkeep (vault health)
 
-Runs after the retrospective. Default budget: up to 6 document changes, at most 2 of them merges.
-1. **Inventory**: list topics and skills by size and age (`query.sql`), count journal links per skill, list open `jobs/`.
+Full skill: [skills/irminsul-upkeep.md](../skills/irminsul-upkeep.md).
+
+Runs after the retrospective. It reads no new activity. Default budget: up to 6 document changes, at most 2 of them merges.
+1. **Inventory**: read the latest retrospective and upkeep journals and carry forward what the last upkeep deferred; list topics and skills by size and age (`query.sql`), count journal links per skill, list open `jobs/`.
 2. **Pick the work**: compact topics over about 25 KB or ones that grew by appended episodes; merge overlapping topics or skills; deepen shallow topics; trim oversized skills; demote skills no journal links to from the README (keep the page); settle proposals; run or close jobs.
-3. **Do it**: use version guards, never delete the only copy of evidence, re-point inbound links after merges.
-4. Curate the README. 5. Write an upkeep journal tagged `upkeep` listing changes (path, version, reason) and deferred candidates.
+   State the selected items and reasons before editing, and record the rest as deferred.
+3. **Do it**: use version guards, never delete the only copy of evidence, re-point inbound links after merges (merge mechanics are in the maintain skill).
+4. **Curate the README** with this pass's changes and usage counts.
+5. **Record**: an upkeep journal at the run date, tagged `upkeep`, with the inventory summary, each change (path, version, reason), deferred candidates and anything the user should decide. Report to the user any merge or deletion that touched the user's own documents.
 
 ### 8.5 Topic research
 
-Builds a self-contained subject article from several sources, with a bounded frontier (depth plus page budget). Reaching the chosen depth finishes the scope; neighbors left unexplored are not pending work. Only concrete unresolved checks become `jobs/research` items.
+Full skill: [skills/irminsul-topic-research.md](../skills/irminsul-topic-research.md). Rationale: [topics/irminsul-research.md](../topics/irminsul-research.md).
+
+Builds a self-contained subject article from several sources, with a bounded breadth-first frontier: default depth 1 and at most eight topic pages counting the starting pages, one writer per topic, smallest depth first. Reaching the chosen depth finishes the scope; neighbors left unexplored are not pending work. Only concrete unresolved checks become `jobs/research` items: an unanswered selected question after an interruption, an unreadable required source, or contradictory evidence needing a specific check.
+
+### 8.6 Repair and README curation
+
+Full skill: [skills/irminsul-maintain.md](../skills/irminsul-maintain.md). Fixes broken links, stale claims, duplicate scopes and misleading instructions on the smallest surface (renames through `document.move` so inbound links follow), keeps each convention in one document, and curates the README's agent region: edit only between the agent markers with the observed version, stop and report if the markers are missing, then re-read `system.README` and confirm every byte outside the agent region is unchanged.
+
+### 8.7 Deep research
+
+Full skill: [skills/research-in-depth.md](../skills/research-in-depth.md); workflow script: [skills/research-in-depth-workflow.md](../skills/research-in-depth-workflow.md). For a question that needs many outside sources and one cited report: query the vault first, split the question into mutually exclusive subtopics, fan researchers out (a Leyline workflow, then delegated tasks, then harness subagents, then a narrower solo pass), have one writer synthesize the report, and fold the durable findings into topics. How the workflow script is installed and run: [scheduled-passes.md §3.1](scheduled-passes.md#31-the-deep-research-workflow-route).
 
 ## 9. Document templates
 
 Generic shapes. Text in angle brackets is a placeholder.
 
-**Skill** (`skills/<slug>.md`; abstract "When to use: …"; metadata `{tags:[…], source_refs:[…]}`)
+**Skill** (`skills/<slug>.md`; an abstract that lets an unfamiliar agent decide whether to open it; metadata `{tags:[…], source_refs:[…]}`). Full examples: [../skills/](../skills/).
 ```markdown
 # <Imperative title>
 Use when <conditions>. Not for <neighbors; link them>.
@@ -309,8 +332,8 @@ Skills used: [[<skill>]]. Topics updated: [[<topic>]].
 1. Deploy Xylem (see [xylem/spec/03 §12 Minimal reproduction plan](../../xylem/spec/03-service-mcp-and-operations.md)). Register it in every harness's MCP config under the name `irminsul` (HTTP URL ending in `/mcp`, auth header if needed; use this name rather than an arbitrary one, because Leyline only discovers `irminsul`, `xylem` or `xylem.md`), so Leyline finds it automatically. For Claude Code use user scope (`claude mcp add -s user`), because the hub reads only the user-scope registrations.
 2. Configure collections so that `journals/`, `topics/` and `skills/` are indexed. Set directory `contexts` describing each memory kind, and set `search.metadata_fields` to include `tags` and `event_date`.
 3. Write `readme.md` with the two regions. Start with a user region covering section 5.2's list, and an empty agent region.
-4. Write the core vault skills: query, learn, skill-edit, topic-research, retrospective, upkeep, maintain (README curation and link repair). Write a conventions topic describing sections 2-4 of this spec, so agents can look it up from inside the vault.
-5. Schedule the weekly retrospective, then upkeep (for example as Leyline scheduled tasks or workflows).
+4. Copy the seed documents into the vault at the same paths: the skills in [../skills/](../skills/) (query, learn, skill-edit, topic-research, retrospective, upkeep, maintain, research-in-depth and its workflow script) and the topics in [../topics/](../topics/), including the conventions topic `irminsul-memory`. Step-by-step: [README, Seed documents](../README.md#seed-documents).
+5. Schedule the weekly retrospective, then upkeep, in one firing of a persistent Leyline curator agent's weekly scheduled task ([scheduled-passes.md](scheduled-passes.md)).
 6. Check: a new Leyline session's first prompt carries a hidden `<leyline-note>` with the README. `GET /readme` returns the body. A grouped search returns separate `topics` and `skills` groups.
 
 ## 11. Known gaps and non-goals
